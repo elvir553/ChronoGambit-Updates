@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChronoGambit · Stand FX preview</title>
+<link rel="stylesheet" href="assets/c13e5b7a211e/style.css">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:28px;background:radial-gradient(ellipse at 50% 0,#292044,#100f18 62%);color:#f4efff;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:auto}.eyebrow{text-align:center;color:#c5a5e8;letter-spacing:.3em;font-size:11px}.title{text-align:center;font-size:clamp(28px,5vw,48px);font-weight:900;letter-spacing:.06em;margin:4px 0;color:#f5dcad;text-shadow:0 0 24px #d9b67755}.subtitle{text-align:center;color:#b9aecb;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card{background:linear-gradient(145deg,#211b2e,#161622);border:1px solid #554765;border-radius:16px;padding:13px;box-shadow:0 12px 30px #0005}.card h2{font-size:13px;letter-spacing:.1em;margin:0 0 10px;color:var(--fx)}.card p{font-size:11px;color:#a89bb8;margin:8px 0 0}.board-surface{width:100%;border:1px solid #716184;border-radius:7px;overflow:hidden}.board-surface::before{display:block;padding-top:100%;content:""}.demo-board,.board-motion{position:absolute;inset:0;width:100%;height:100%}.demo-board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}.sq:nth-child(16n+1),.sq:nth-child(16n+3),.sq:nth-child(16n+5),.sq:nth-child(16n+7),.sq:nth-child(16n+10),.sq:nth-child(16n+12),.sq:nth-child(16n+14),.sq:nth-child(16n+16){background:#a99bb8}.sq{background:#544a65}.sq.piece{display:grid;place-items:center;color:#f8eaca;text-shadow:0 2px 6px #000;font-size:clamp(13px,3vw,26px)}.board-motion{z-index:5;pointer-events:none}.board-impact{left:43.75%;top:43.75%;width:12.5%;height:12.5%;--impact-delay:0ms}.board-impact.impact-strike{animation-delay:0ms}.stand-burst{opacity:.9}.cast-label{display:flex;justify-content:center;align-items:center;margin-top:8px;min-height:34px;border:1px solid color-mix(in srgb,var(--fx) 55%,#fff);border-radius:8px;background:linear-gradient(120deg,color-mix(in srgb,var(--fx) 23%,#171321),#171321);color:var(--fx);font-size:11px;font-weight:800;letter-spacing:.12em;text-align:center}.hint{margin:20px auto 0;max-width:780px;text-align:center;color:#a99db5;font-size:12px}
+@media(max-width:720px){body{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:9px}.card p{font-size:10px}}
+@media(max-width:440px){.grid{grid-template-columns:1fr 1fr}.card h2{font-size:11px}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">ゴゴゴ · CHRONOGAMBIT · GALLERY</div><h1 class="title">STAND FX SHOWCASE · 2.1.14</h1><p class="subtitle">Анимации способностей · 9 signature-профилей · reduced-motion support</p>
+<div class="grid" id="gallery"></div>
+<p class="hint">Предпросмотр использует те же классы, профили и CSS, что и игровая доска. В реальной партии эффекты запускаются только при активации способности.</p>
+</main>
+<script>
+const items=[
+['GOLD EXPERIENCE REQUIEM','golden-requiem','#ffe188','Return to Zero · золотые кольца'],
+['MADE IN HEAVEN','heaven-clock','#e9d8a1','ускорение · циферблат и сияние'],
+['KILLER QUEEN','rose-bomb','#e7a5d6','детонация · розовые осколки'],
+['D4C','dimension-cubes','#ffaedb','портал · пространственные кубы'],
+['STAR PLATINUM','violet-ora','#c4afff','ORA ORA · фиолетовая ударная волна'],
+['KING CRIMSON','crimson-erasure','#ff759b','стирание времени · алый разрез'],
+['TUSK ACT 4','golden-spin','#ef9fd9','золотой спин · φ-спираль'],
+['C-MOON','gravity-jade','#9cf1b5','гравитация · зелёная орбита'],
+['CRAZY DIAMOND','restoration-cyan','#80e9cc','восстановление · кристальная вспышка']
+];
+const glyph={'golden-requiem':'零','heaven-clock':'∞','rose-bomb':'✦','dimension-cubes':'◇','violet-ora':'✹','crimson-erasure':'╱','golden-spin':'φ','gravity-jade':'☾','restoration-cyan':'✧'};
+const root=document.querySelector('#gallery');
+for(const [name,theme,color,copy] of items){
+ const card=document.createElement('article');card.className='card';card.style.setProperty('--fx',color);
+ const h=document.createElement('h2');h.textContent=name;card.append(h);
+ const surface=document.createElement('div');surface.className='board-surface';
+ const board=document.createElement('div');board.className='demo-board';
+ for(let i=0;i<64;i++){const sq=document.createElement('div');sq.className='sq';if([0,7,56,63].includes(i)) {sq.classList.add('piece');sq.textContent=['♜','♞','♟','♛'][[0,7,56,63].indexOf(i)]}board.append(sq)}
+ const layer=document.createElement('div');layer.className='board-motion';
+ const impact=document.createElement('span');impact.className='board-impact impact-strike';impact.dataset.fxTheme=theme;impact.style.setProperty('--impact-color',color);impact.dataset.power=theme;
+ for(const c of ['stand-fx-aura','stand-fx-orbit','stand-fx-core']){const el=document.createElement('span');el.className=c;impact.append(el)}
+ const label=document.createElement('span');label.className='stand-fx-glyph';label.textContent=glyph[theme];impact.append(label);
+ const particles=document.createElement('span');particles.className='stand-fx-particles';for(let i=0;i<18;i++){const bit=document.createElement('i');bit.style.setProperty('--fx-angle',`${i*20}deg`);bit.style.setProperty('--fx-distance',`${1.6+(i%4)*.3}em`);bit.style.setProperty('--fx-size',`${2+(i%3)}px`);bit.style.setProperty('--fx-delay',`${(i%6)*22}ms`);particles.append(bit)}impact.append(particles);layer.append(impact);
+ const burst=document.createElement('span');burst.className='stand-burst';burst.dataset.fxTheme=theme;burst.style.setProperty('--impact-color',color);for(let i=0;i<16;i++){const ray=document.createElement('i');ray.style.setProperty('--burst-angle',`${i*22.5}deg`);ray.style.setProperty('--burst-delay',`${(i%4)*24}ms`);burst.append(ray)}layer.append(burst);
+ surface.append(board,layer);card.append(surface);
+ const cast=document.createElement('div');cast.className='cast-label';cast.dataset.fxTheme=theme;cast.style.setProperty('--cast-color',color);cast.textContent='✦  '+name+'  ✦';card.append(cast);
+ const p=document.createElement('p');p.textContent=copy;card.append(p);root.append(card)
+}
+</script></body></html>

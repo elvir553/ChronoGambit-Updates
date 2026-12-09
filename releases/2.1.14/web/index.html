@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a20">
+  <meta name="chrono-build" content="c13e5b7a211e">
+  <meta name="description" content="Хроногамбит — шахматы с аниме-способностями. Создавай комнаты и играй с друзьями.">
+  <title>Хроногамбит</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/assets/c13e5b7a211e/style.css">
+  <script defer src="/stand-cinema.js"></script><script defer src="/boot.js"></script>
+  <script defer id="chrono-client" src="/assets/c13e5b7a211e/client.js" data-bot="/assets/c13e5b7a211e/bot.js"></script>
+<link rel="stylesheet" href="/stand-cinema.css"></head>
+<body>
+  <header class="top game-top">
+    <a class="brand" href="/" aria-label="Хроногамбит, главная">
+      <img src="/icon-192.png" width="45" height="45" alt="">
+      <span><strong>Хроногамбит</strong><small>Аниме-шахматы</small></span>
+    </a>
+    <nav aria-label="Приложение">
+      <a class="text-button mode-back" href="/">Режимы</a>
+      <details class="action-menu" id="arena-options">
+        <summary class="outline">Меню</summary>
+        <div class="action-menu-items">
+          <button class="text-button" id="sound" type="button" aria-label="Звук в игре" hidden>Звук</button>
+          <button class="text-button" id="sound-settings" type="button">Микшер</button>
+          <button class="text-button" id="rules" type="button">Правила</button>
+          <a class="outline install" id="install" href="/download">Приложения</a>
+          <button class="text-button arena-match-option" id="board-focus" type="button" aria-pressed="false">Фокус на доске</button>
+          <button class="text-button arena-match-option" id="flip-board" type="button" aria-pressed="false">Повернуть доску</button>
+          <button class="text-button" id="in-game-settings" type="button">Оформление доски</button>
+          <button class="text-button arena-match-option" id="effect-legend" type="button">Метки доски</button>
+          <button class="text-button arena-match-option board-key-help" id="keys-help" type="button">Клавиши</button>
+          <button class="text-button arena-match-option" id="copy-moves" type="button">Скопировать ходы</button>
+        </div>
+      </details>
+    </nav>
+  </header>
+  <div class="client-status" id="client-status" hidden><span role="status"></span><button class="outline" type="button">Обновить игру</button></div>
+  <section class="panel startup" id="startup" aria-label="Загрузка игры">
+    <p id="startup-message" role="status">Загружаем игру…</p>
+    <div id="startup-help" hidden>
+      <a class="outline" id="startup-retry" href="/?fresh=1">Обновить игру</a>
+      <p>Если ссылка открылась внутри мессенджера, попробуй открыть её в Safari, Chrome или другом браузере.</p>
+    </div>
+  </section>
+  <main class="table" id="table" hidden>
+    <section class="board-pane" aria-label="Партия">
+      <section class="board-guide lesson" id="lesson-guide" aria-labelledby="lesson-title" hidden>
+        <h2 id="lesson-title"></h2>
+        <p id="lesson-goal" role="status"></p>
+        <p id="lesson-feedback" role="status" hidden></p>
+        <div class="board-actions">
+          <button class="outline" id="lesson-hint" type="button">Подсказка</button>
+          <button class="outline" id="lesson-retry" type="button">Сначала</button>
+          <button class="outline" id="lesson-replay" type="button" hidden>Повторить эффект</button>
+          <button class="primary" id="lesson-next" type="button">Дальше</button>
+        </div>
+      </section>
+      <div class="player" id="opponent">
+        <span class="player-token" aria-hidden="true"></span><span class="player-name">Соперник</span><span class="player-state"></span>
+        <span class="room-clock" id="opponent-clock" role="timer" hidden></span>
+      </div>
+      <div class="board-readout">
+      <div class="game-state-line">
+        <div class="game-state" id="game-state" aria-live="polite"></div>
+        <button class="text-button sync" id="sync" type="button" hidden>Обновить</button>
+      </div>
+        <p id="board-selection" hidden></p>
+        <p id="board-status-strip" class="board-status-strip" hidden></p>
+        <p id="board-last-event" hidden></p>
+        <div id="battle-event" class="battle-event" hidden><span class="battle-event-icon" aria-hidden="true">✦</span><div><span id="battle-event-type" class="battle-event-type"></span><strong id="battle-event-name"></strong></div><span id="battle-event-square"></span></div>
+      </div>
+      <div class="board-frame">
+        <div class="board-surface">
+          <div class="board" id="board" role="group" aria-label="Шахматная доска"></div>
+          <div class="board-motion" id="board-motion" aria-hidden="true"></div>
+          <div class="world-wave" id="world-wave" aria-hidden="true" hidden>
+            <span class="world-dial"><i></i><i></i></span>
+            <span class="world-sheen"></span>
+          </div>
+        </div>
+        <div class="cast-flash" id="cast-flash" aria-hidden="true" hidden></div>
+      </div>
+      <div class="player" id="you">
+        <span class="player-token" aria-hidden="true"></span><span class="player-name">Белые</span><span class="player-state"></span>
+        <span class="room-clock" id="you-clock" role="timer" hidden></span>
+      </div>
+        <div id="power-preview" class="power-preview" hidden>
+          <p id="power-preview-copy" role="status"></p>
+          <div class="power-preview-actions">
+            <button type="button" class="text-button" id="power-preview-cancel">Отмена</button>
+            <button type="button" class="primary" id="power-preview-confirm">Применить</button>
+          </div>
+        </div>
+      <p class="move-delivery" id="move-delivery" role="status" hidden></p>
+      <p class="world-state" id="world-state" hidden><strong>THE WORLD</strong><span id="world-step"></span></p>
+      <p class="world-state crimson-state" id="crimson-state" hidden><strong>KING CRIMSON</strong><span>Ответ без взятия</span></p>
+      <p class="rank-match" id="rank-match" role="status" hidden></p>
+      <section id="arena-draft" class="board-guide" aria-labelledby="arena-draft-title" hidden>
+        <h2 id="arena-draft-title">Драфт техник</h2>
+        <p id="arena-draft-status" role="status"></p>
+        <p id="arena-draft-picks"></p>
+        <div id="arena-draft-options" class="draft-options"></div>
+      </section>
+      <p class="board-status-strip" id="team-turn-order" hidden></p>
+      <section class="game-result" id="game-result" aria-labelledby="game-result-title" hidden>
+        <div><h2 id="game-result-title"></h2><p id="game-result-detail"></p><p class="game-result-last" id="game-result-last" hidden></p><p id="league-result"></p><p id="game-result-rewards" hidden></p></div>
+        <div class="game-result-actions">
+          <button class="primary" type="button" id="game-result-action"></button>
+          <button class="outline" type="button" id="game-result-history">К ходам</button>
+          <button class="outline" type="button" id="game-result-fame" hidden>Выбрать оформление</button>
+        </div>
+      </section>
+      <section class="board-guide expedition" id="expedition-panel" aria-labelledby="expedition-title" hidden>
+        <h2 id="expedition-title"></h2>
+        <p id="expedition-goal" role="status"></p>
+        <div class="board-actions">
+          <button class="primary" id="expedition-next" type="button" hidden>Выбрать следующий договор</button>
+          <button class="primary" id="expedition-retry" type="button" hidden>Повторить бой</button>
+          <button class="outline" id="expedition-restart" type="button" hidden>В начало экспедиции</button>
+        </div>
+      </section>
+      <div class="board-actions" id="board-actions" hidden>
+        <button class="text-button" id="undo-bot" type="button" hidden>Вернуть ход</button>
+        <button class="text-button" id="practice-hint" type="button" hidden>Подсказка</button>
+        <button class="text-button" id="bot-last-move" type="button" hidden>Разобрать ход бота</button>
+        <button class="outline" id="team-pass" type="button" hidden>Передать управление</button>
+      </div>
+      <p class="board-guide" id="practice-coach" role="status" hidden></p>
+      <section class="board-guide" id="board-guide" aria-labelledby="guide-title" hidden>
+        <div class="guide-head"><h2 id="guide-title"></h2><button class="text-button" id="guide-help" type="button">Подробнее</button></div>
+        <p id="guide-status" class="guide-status"></p>
+        <p id="guide-copy"></p>
+        <button class="primary wide" id="board-power" type="button" hidden>Показать цели</button>
+      </section>
+      <section class="reserve-tray" id="reserve-tray" aria-labelledby="reserve-title" hidden>
+        <h2 id="reserve-title">Подкрепления</h2>
+        <div class="reserve-actions" id="reserve-actions"></div>
+        <p id="reserve-state"></p>
+      </section>
+      <div class="match-rule" id="match-rule" hidden>
+        <div id="active-relic" hidden><span class="rule-title" id="relic-title"></span> <span class="rule-text" id="relic-text"></span></div>
+        <div id="active-mode"><span class="rule-title" id="mode-title"></span> <span class="rule-text" id="mode-text"></span></div>
+        <div id="active-source"><span class="rule-title" id="source-title"></span> <span class="rule-text" id="source-text"></span></div>
+        <div id="active-arena"><span class="rule-title" id="arena-title"></span> <span class="rule-text" id="arena-text"></span></div>
+        <div id="active-rule"><span class="rule-title" id="rule-title"></span> <span class="rule-text" id="rule-text"></span></div>
+      </div>
+    </section>
+    <section class="panel match" id="match" aria-label="Игровая комната">
+      <p class="message" id="notice" role="status" hidden></p>
+      <div id="lobby">
+        <div class="hub-hero" id="hub-hero" data-section="arena">
+          <div class="hub-hero-copy">
+            <h1 id="hub-title">Арена</h1>
+            <p id="hub-description">Найди соперника или пригласи друга на свою доску.</p>
+            <p class="player-count" data-player-count hidden>Сейчас в сети <strong>—</strong></p>
+          </div>
+          <div class="hub-hero-art" aria-hidden="true"><div class="hub-art-board"></div><img src="/wN.png" width="156" height="156" alt=""></div>
+        </div>
+        <nav class="hub-nav" aria-label="Разделы игры">
+          <button type="button" data-hub-tab="arena" aria-controls="hub-arena" aria-pressed="true">Арена</button>
+          <button type="button" data-hub-tab="adventures" aria-controls="hub-adventures" aria-pressed="false">Приключения</button>
+          <button type="button" data-hub-tab="training" aria-controls="hub-training" aria-pressed="false">Тренировка</button>
+          <button type="button" data-hub-tab="profile" aria-controls="hub-profile" aria-pressed="false">Профиль</button>
+        </nav>
+        <div class="rank-search" id="rank-search" hidden>
+          <p id="rank-search-status" role="status"></p>
+          <button class="text-button" id="rank-cancel" type="button">Отменить поиск</button>
+        </div>
+        <section class="hub-resume" id="hub-resume" aria-labelledby="hub-resume-title" hidden>
+          <h2 id="hub-resume-title">Вернуться к игре</h2>
+          <div class="hub-actions">
+            <button class="outline" id="resume" type="button" hidden>Последняя онлайн-партия</button>
+            <button class="outline" id="practice-resume" type="button" hidden>Продолжить с ботом</button>
+            <button class="outline" id="expedition-resume" type="button" hidden>Продолжить экспедицию</button>
+          </div>
+        </section>
+        <section class="hub-grid" id="hub-arena" aria-label="Арена">
+          <article class="hub-card hub-ranked">
+            <div class="hub-card-head"><span class="hub-icon" aria-hidden="true">♛</span><h2>Рейтинговый матч</h2></div>
+            <p>Мат или сдача. У обеих сторон одинаковый стартовый заряд.</p>
+            <details class="hub-details"><summary>Правила и техники</summary><p id="ranked-rules"></p></details>
+            <button class="primary wide" id="queue-ranked" type="button">Играть на рейтинг</button>
+            <button class="text-button" id="rating" type="button">Лиги и таблица лидеров</button>
+          </article>
+          <article class="hub-card hub-casual">
+            <div class="hub-card-head"><span class="hub-icon" aria-hidden="true">✦</span><h2>Свободный матч</h2></div>
+            <p>Испытания, «Открытые карты» и «Драфт техник». Рейтинг сохраняется.</p>
+            <button class="secondary wide" id="queue-casual" type="button">Играть без рейтинга</button>
+          </article>
+          <article class="hub-card hub-friend">
+            <div class="hub-card-head"><span class="hub-icon" aria-hidden="true">♜</span><h2>Игра с друзьями</h2></div>
+            <p id="friend-room-copy">Дуэль или командная партия по приглашению.</p>
+            <button class="secondary wide" id="create" type="button">Создать комнату</button>
+            <button class="outline wide team-entry" id="create-team" type="button">Командный матч <span>до 4 × 4</span></button>
+            <form class="join" id="join">
+              <label for="code">Код или ссылка от друга</label>
+              <div class="join-row"><input id="code" type="text" placeholder="Вставь сюда" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="190" required><button class="outline" type="submit">Войти</button></div>
+            </form>
+            <a class="text-button open-in-app" id="open-in-app" hidden>Открыть комнату в приложении</a>
+            <details class="hub-details" id="friend-options">
+              <summary>Правила, таймер и серия</summary>
+              <button class="outline setup-button wide" id="setup" type="button"><strong>Настроить партию</strong><small id="setup-summary"></small></button>
+              <div class="hub-actions">
+                <button class="outline" type="button" data-arena-preset="open">Открытые карты</button>
+                <button class="outline" type="button" data-arena-preset="draft">Драфт техник</button>
+              </div>
+              <button class="outline setup-button wide" id="invite-format" type="button"><strong>Таймер и серия</strong><small id="invite-format-summary"></small></button>
+            </details>
+          </article>
+          <article class="hub-card hub-daily">
+            <div class="hub-card-head"><span class="hub-icon" aria-hidden="true">◈</span><h2>Тактика дня</h2></div>
+            <p id="daily-tactic-copy"></p>
+            <button class="outline wide" id="daily-tactic" type="button">Решить задачу</button>
+          </article>
+          <article class="hub-card stand-case-entry">
+            <div class="hub-card-head"><span class="hub-icon" aria-hidden="true">◷</span><h2>Кейс стендов</h2></div>
+            <p>Открой Часы THE WORLD и начни классическую партию с готовым зарядом.</p>
+            <button class="outline wide" id="stand-case" type="button">Открыть витрину</button>
+          </article>
+        </section>
+        <section class="hub-grid" id="hub-adventures" aria-label="Приключения" hidden>
+          <article class="hub-card hub-ranked">
+            <div class="hub-card-head"><span class="hub-icon" aria-hidden="true">⚔</span><h2>Экспедиция</h2></div>
+            <p>Выбирай договоры между боями и собирай свой маршрут.</p>
+            <button class="primary wide" id="expedition" type="button">Выбрать экспедицию</button>
+          </article>
+          <article class="hub-card hub-casual">
+            <div class="hub-card-head"><span class="hub-icon" aria-hidden="true">✦</span><h2>Лаборатория</h2></div>
+            <p>Комбинируй правила и способности. Собирай плейлисты или бери готовое испытание.</p>
+            <button class="secondary wide" id="experiment-lab" type="button">Открыть 1000 вариантов</button>
+            <div class="hub-actions">
+              <button class="text-button" id="challenges" type="button">100 испытаний</button>
+              <button class="text-button" id="daily-shortcut" type="button">Вариант дня</button>
+            </div>
+          </article>
+        </section>
+        <section class="hub-grid" id="hub-training" aria-label="Тренировка" hidden>
+          <article class="hub-card hub-friend">
+            <div class="hub-card-head"><span class="hub-icon" aria-hidden="true">♞</span><h2>Партия с ботом</h2></div>
+            <p>Выбери сложность, стиль соперника и цвет фигур.</p>
+            <button class="primary wide" id="practice" type="button">Настроить бота</button>
+            <div class="hub-actions">
+              <button class="text-button" id="practice-archive" type="button">Разбор и повторы</button>
+              <button class="text-button" id="bot-stats" type="button">Статистика против бота</button>
+            </div>
+          </article>
+          <article class="hub-card hub-daily">
+            <div class="hub-card-head"><span class="hub-icon" aria-hidden="true">◈</span><h2>Техники и задачи</h2></div>
+            <p>Отработай способность на готовой позиции или реши задачу, которую пропустил.</p>
+            <div class="training-progress-card"><strong id="training-count">0 / 63 техник освоено</strong><progress id="training-progress" max="63" value="0" aria-label="Прогресс обучения"></progress><button class="primary wide" id="training-next" type="button">Продолжить обучение</button></div>
+            <button class="secondary wide" id="technique-lab" type="button">Тренажёр техник</button>
+            <button class="outline wide" id="technique-codex" type="button">Справочник способностей</button>
+            <button class="text-button" id="world-lesson" type="button">Испытать THE WORLD</button>
+            <button class="text-button" id="tactic-calendar" type="button">Архив тактики дня</button>
+          </article>
+          <article class="hub-card hub-shadow">
+            <div class="hub-card-head"><span class="hub-icon" aria-hidden="true">♟</span><h2>Владыка теней</h2></div>
+            <p>Техника в духе Solo Leveling. Обрати вражескую пешку в свою тень.</p>
+            <button class="outline wide" id="arise-lesson" type="button">Испытать «Восстань»</button>
+            <button class="text-button" id="arise-invite" type="button">Сыграть с другом</button>
+          </article>
+        </section>
+        <section class="hub-grid" id="hub-profile" aria-label="Профиль" hidden>
+          <details class="hub-card"><summary>Перенести профиль</summary>
+          <p>Профиль привязан к этому браузеру и адресу игры. Код переносит рейтинг на том же сервере, сохранения и настройки. Импорт заменяет соответствующие данные на этом устройстве.</p>
+          <label for="profile-code">Личный код профиля</label><textarea id="profile-code" rows="4" style="width:100%;max-width:100%" autocomplete="off" spellcheck="false"></textarea>
+          <button class="outline" type="button" id="profile-export">Подготовить код</button>
+          <button class="outline" type="button" id="profile-import">Импортировать и открыть</button>
+          <p role="status" id="profile-transfer-status"></p></details>
+          <section class="hub-card hub-progress-overview" aria-labelledby="hub-progress-title">
+            <h2 id="hub-progress-title">Твой прогресс</h2><p id="stand-evolution"></p>
+            <dl class="hub-progress-stats">
+              <div><dt>Победы на Арене и с ботом</dt><dd id="profile-wins">0</dd></div>
+              <div><dt>Уроки способностей</dt><dd id="profile-techniques">0</dd></div>
+              <div><dt>Испытания времени</dt><dd id="profile-time-trials">0</dd></div>
+            </dl>
+            <p id="profile-route-record" hidden></p>
+            <section id="league-season"><h3>Лига времени · первый сезон</h3><a href="/updates.html">Что нового в игре</a><p>5 декабря — 3 января. Получи печать за первую завершённую сетевую партию дня, сегодняшнюю развилку и каждую задачу недели.</p><p id="league-progress"></p><a href="/timeline">Выбрать доску «Разлома»</a></section>
+            <section id="weekly-tactics" aria-labelledby="weekly-tactics-title">
+              <h3 id="weekly-tactics-title">Задачи недели</h3>
+              <ul id="weekly-tactic-list"></ul>
+            </section>
+            <div class="hub-actions">
+              <button class="outline" type="button" id="profile-train">Продолжить обучение</button>
+              <a class="text-button" href="/timeline?trial=today">Испытание дня</a>
+            </div>
+          </section>
+          <article class="hub-card hub-ranked">
+            <div class="hub-card-head"><span class="hub-icon" id="hub-avatar" aria-hidden="true">♛</span><h2>Путь славы</h2></div>
+            <p id="hub-fame-copy">Ник, аватар и визуальные награды за трофеи.</p>
+            <p class="profile-wallet" id="profile-wallet" hidden></p>
+            <button class="primary wide" id="fame" type="button">Открыть Путь славы</button>
+            <button class="outline wide relic-entry" id="relic-vault" type="button">Хранилище реликвий</button>
+          </article>
+          <article class="hub-card hub-casual">
+            <div class="hub-card-head"><span class="hub-icon" aria-hidden="true">✦</span><h2>Прогресс и оформление</h2></div>
+            <p>Статистика, достижения и настройки внешнего вида доски.</p>
+            <button class="secondary wide" id="player-progress" type="button">Личный прогресс</button>
+            <div class="hub-actions">
+              <button class="text-button" id="game-feats" type="button">Достижения</button>
+              <button class="text-button" id="board-settings" type="button">Персонализация</button>
+            </div>
+          </article>
+        </section>
+        <div class="hub-footer">
+          <details class="lobby-shortcuts hub-details">
+            <summary>Быстрый доступ</summary>
+            <button class="text-button" id="edit-shortcuts" type="button">Изменить закреплённое</button>
+            <div id="pinned-shortcuts" class="lab-actions"></div>
+            <h3 id="recent-title" hidden>Недавно открытые</h3>
+            <div id="recent-shortcuts" class="lab-actions"></div>
+          </details>
+          <a class="outline" href="/">Все режимы</a>
+          <a class="outline" href="/timeline">Разлом</a>
+          <a class="outline feedback-link" href="/feedback">Предложить обновление</a>
+        </div>
+      </div>
+      <div id="playing" hidden>
+        <h1 id="match-title">Комната</h1>
+        <p id="match-description"></p>
+        <section class="team-room" id="team-room" aria-labelledby="team-room-title" hidden>
+          <div class="team-room-heading"><h2 id="team-room-title">Составы</h2><p id="team-room-status" role="status" hidden></p></div>
+          <div class="team-rosters" id="team-rosters"></div>
+        </section>
+        <section class="invite-score" id="invite-score" aria-label="Формат комнаты" hidden>
+          <p id="invite-clock-summary"></p>
+          <p id="invite-series-score" role="status" hidden></p>
+        </section>
+        <div class="share" id="share" hidden>
+          <code id="room-code"></code>
+          <button class="primary" id="copy" type="button">Скопировать ссылку</button>
+        </div>
+        <button class="primary wide share-invite" id="share-room" type="button" hidden>Поделиться приглашением</button>
+        <section class="team-share" id="team-share" aria-labelledby="team-share-title" hidden>
+          <div class="team-room-heading"><h2 id="team-share-title">Приглашение</h2><code id="team-code" aria-label="Код комнаты"></code></div>
+          <div class="team-rosters">
+            <button class="outline" id="copy-team-white" type="button">Ссылка за белых</button>
+            <button class="outline" id="copy-team-black" type="button">Ссылка за чёрных</button>
+          </div>
+        </section>
+        <button class="secondary wide" id="room-setup" type="button" hidden>Изменить настройки</button>
+        <button class="text-button" id="room-format" type="button" hidden>Изменить таймер и серию</button>
+        <p class="rematch-details" id="rematch-details" hidden></p>
+        <button class="primary wide" id="rematch" type="button" hidden>Реванш</button>
+        <button class="outline wide" id="practice-review" type="button" hidden>Разобрать партию</button>
+        <button class="secondary wide" id="resign" type="button" hidden>Сдаться</button>
+        <section id="invite-reactions" class="invite-reactions" aria-label="Быстрые реакции" hidden>
+          <p id="reaction-status" role="status" aria-live="polite"></p>
+          <div class="lab-actions" id="reaction-buttons"></div>
+        </section>
+        <button class="text-button" id="home" type="button">Вернуться в меню</button>
+        <a class="text-button" href="/feedback" target="_blank" rel="noopener">Предложить обновление</a>
+      </div>
+    </section>
+    <section class="panel stand" aria-labelledby="stand-title" id="stand">
+      <div class="stand-head"><span class="diamond" aria-hidden="true"></span><h2 id="stand-title">Способности</h2></div>
+      <p id="stand-description">Фигура может пробудить способность после первого хода на новую для неё клетку.</p>
+      <div class="stand-list" id="stand-list" aria-label="Доступные способности"></div>
+    </section>
+    <section class="panel history" aria-labelledby="history-title" id="history" hidden>
+      <h2 id="history-title" tabindex="-1">Последние ходы</h2>
+      <ol id="moves"></ol>
+      <p class="history-note" id="move-location" role="status" hidden></p>
+    </section>
+  </main>
+  <nav class="phone-controls" id="phone-controls" aria-label="Быстрое управление партией" hidden>
+    <span class="phone-turn" id="phone-turn" aria-hidden="true"></span>
+    <button class="outline" type="button" id="phone-board">Доска</button>
+    <button class="primary" type="button" id="phone-action">Техника</button>
+    <button class="outline" type="button" id="phone-settings">Меню</button>
+  </nav>
+  <div id="dialog-overlay" hidden></div>
+  <dialog id="modal" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title"></h2><button class="outline close" id="close" type="button" aria-label="Закрыть">×</button></div><div id="modal-body"></div></dialog>
+  <noscript><p class="no-script">Для игры включи JavaScript в браузере.</p></noscript>
+</body>
+</html>

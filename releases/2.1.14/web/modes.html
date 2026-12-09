@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a20">
+  <meta name="chrono-build" content="c13e5b7a211e">
+  <meta name="description" content="Выбери шахматы с аниме-способностями или партию с прыжками в прошлое.">
+  <title>Хроногамбит · Эра пробуждения (этап 2)</title>
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/c13e5b7a211e/style.css">
+  <script defer src="/stand-cinema.js"></script><script defer src="/assets/c13e5b7a211e/home.js"></script>
+  <script defer src="/assets/c13e5b7a211e/update-center.js"></script>
+  <script defer src="/connection.js"></script>
+<link rel="stylesheet" href="/stand-cinema.css"></head>
+<body class="chrono-home">
+  <header class="top">
+    <a class="brand" href="/"><img src="/icon-192.png" width="45" height="45" alt=""><span><strong>Хроногамбит</strong></span></a>
+    <nav class="home-top-nav" aria-label="Разделы"><a class="text-button" href="/play?tab=profile">Профиль</a><a class="outline mode-download" href="/download">Приложения</a></nav>
+  </header>
+  <div class="client-status" id="client-status" hidden><span role="status"></span><button class="outline" type="button">Обновить игру</button></div>
+  <main class="mode-picker" aria-labelledby="pick-title">
+    <header class="mode-intro">
+      <div class="mode-heading">
+        <div class="home-title-block"><span class="home-eyebrow">CHRONOGAMBIT / BIZARRE ERA</span><h1 id="pick-title">Хроногамбит <em>Awakening</em></h1><p class="home-tagline">Выбери реальность. Пробуди силу. Измени исход партии.</p></div>
+        <p id="connection-label" class="connection-label" role="status">Проверка подключения…</p>
+        <p class="player-count" data-player-count hidden>Сейчас в сети <strong>—</strong></p>
+      </div>
+    </header>
+    <div class="home-actions" aria-label="Быстрый вход">
+      <a class="primary" id="home-quick" href="/play?quick=casual">Быстрый матч</a><a class="outline home-bot" href="/play?league=bot" id="home-continue">Продолжить</a>
+      
+      
+      <a class="outline" id="home-invite-jump" href="#home-invite">Приглашение</a>
+    </div>
+    <section class="panel mode-resume" id="home-resume" aria-labelledby="home-resume-title" hidden>
+      <h2 id="home-resume-title">Продолжить игру</h2>
+      <a class="primary" id="home-resume-primary"></a>
+      <div class="mode-resume-links" id="home-resume-links"></div>
+    </section>
+    <a class="panel home-bizarre" href="/bizarre.html"><div class="home-bizarre-art" aria-hidden="true"><img src="/stand-art/ger.png" alt=""><img src="/stand-art/crimson.png" alt=""><img src="/stand-art/platinum.png" alt=""></div><div class="home-bizarre-copy"><span class="home-bizarre-kicker">ゴゴゴ　 FEATURED / 03</span><strong>JOJO CHESS<span>BIZARRE BATTLE</span></strong><p>Выбери один из 9 стендов. Управляй энергией и перепиши правила шахмат.</p><span class="home-bizarre-cta">НАЧАТЬ БИТВУ　→</span><small>С БОТОМ / ВДВОЁМ · ОФЛАЙН</small></div></a><div class="mode-cards">
+      <a class="panel mode-card mode-classic" href="/play">
+        <div class="mode-art" aria-hidden="true"></div>
+        <div class="mode-card-copy">
+          <span class="mode-kicker">01 / ПРОБУЖДЕНИЕ</span><strong>Арена</strong>
+          <span>Шахматы с аниме-способностями. Рейтинг, свободный поиск и матчи с друзьями.</span><span class="mode-enter">Войти в арену <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+      <a class="panel mode-card mode-timeline" href="/timeline">
+        <div class="mode-art" aria-hidden="true"></div>
+        <div class="mode-card-copy">
+          <span class="mode-kicker">02 / ВЕТВИ ВРЕМЕНИ</span><strong>Разлом</strong>
+          <span>Прыгай в прошлое, переписывай ходы и оживляй другие ветки.</span><span class="mode-enter">Открыть разлом <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </div>
+    <div class="home-feature-rail" aria-label="Другие режимы"><a class="panel home-feature" href="/d4c.html"><img src="/stand-art/d4c.png" alt=""><div><small>04 / MULTIVERSE</small><strong>D4C · Две реальности</strong><span>Две доски, порталы и двойники</span></div><b aria-hidden="true">→</b></a><a class="panel home-feature" href="/play?tab=training"><img src="/stand-art/tusk.png" alt=""><div><small>05 / STAND LAB</small><strong>Тренажёр · 63 техники</strong><span>Эффекты, контрприёмы и уроки</span></div><b aria-hidden="true">→</b></a></div>
+    <div class="mode-utilities">
+      <section class="panel mode-invite" id="home-invite" aria-labelledby="home-invite-title">
+        <h2 id="home-invite-title">Войти в матч друга</h2>
+        <form id="home-join">
+          <label for="home-invite-code">Код или ссылка</label>
+          <div class="join-row"><input id="home-invite-code" type="text" maxlength="240" autocomplete="off" spellcheck="false" aria-describedby="home-invite-error" required><button class="outline" type="submit">Войти</button></div>
+          <label id="home-invite-mode-wrap" hidden>Режим комнаты <select id="home-invite-mode"><option value="arena">Арена</option><option value="rift">Разлом</option></select></label>
+          <p id="home-invite-error" role="status"></p>
+        </form>
+      </section>
+      <a class="panel mode-daily" href="/timeline?trial=today">
+        <div><strong>Испытание дня</strong><span>Найди мат в другой ветке времени.</span></div>
+        <span class="mode-daily-action">Решить <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+    <section id="league-opening" class="panel league-opening">
+      <details><summary>Первый матч <small>Пять шагов · можно пропустить</small></summary>
+        <div class="league-scene"><div class="league-board"></div><div>
+          <p role="status"></p><button class="primary" id="league-action"></button>
+          <button class="text-button" id="league-audio" type="button">Звук</button>
+          <nav><a href="/play?league=friend">С другом</a><a href="/play?league=bot">С ботом</a><a href="/play?quick=casual">Подбор</a></nav>
+        </div></div>
+      </details>
+    </section>
+      <details class="panel"><summary>Тренировка и коллекция</summary><nav class="mode-links home-links" aria-label="Разделы Хроногамбита">
+        <a href="/play?tab=profile#league-season">Сезон и награды</a>
+        <a href="/play?league=bot">Играть с ботом</a><a href="/play?tab=training">Тренировка · 63 техники</a>
+        <a href="/d4c.html">D4C · Две реальности</a><a href="/play?tab=adventures">Приключения</a>
+        <a href="/play?tab=profile">Профиль</a>
+        <a href="/feedback">Предложить обновление</a>
+        <a href="/updates.html">Что нового</a>
+      </nav></details>
+  <details class="panel connection-help" data-connection-help><summary>Не открывается?</summary><p data-connection-result role="status">Проверь доступность игрового сервера. Тренировка остаётся доступной без сети после загрузки игры.</p><div class="connection-actions"><button type="button" class="outline" data-probe>Диагностика</button><button type="button" class="outline" data-copy-report>Скопировать отчёт</button><a class="outline" href="/play?league=bot">Тренировка с ботом</a><a class="text-button" href="/play?tab=profile">Перенести профиль</a></div><label class="mirror-option"><input type="checkbox" data-auto-mirror> Автопереход на зеркало при сбое (только главная; локальный профиль между доменами не переносится)</label><div data-mirrors></div><textarea data-connection-report aria-label="Отчёт подключения" readonly hidden></textarea></details>
+    <section class="update-center" data-update-center aria-labelledby="update-center-title"><div class="update-center-copy"><h2 id="update-center-title">Обновления <span class="update-center-version" data-update-version>2.1.14</span></h2><p data-update-message role="status" aria-live="polite">Игра проверяет обновления при запуске. Здесь можно проверить канал вручную.</p></div><div class="update-center-actions"><button type="button">Проверить обновления</button><a href="/updates.html">Что нового</a></div></section>
+    <p class="home-release"><a href="/updates.html">2.1.14 · Канал обновлений <span aria-hidden="true">↗</span></a></p>
+  <footer class="home-footer"><span>CHRONOGAMBIT</span><span>2.1.14 · Rules 2/3/4/5/6/7/8/9/10</span></footer>
+  </main>
+</body>
+</html>
