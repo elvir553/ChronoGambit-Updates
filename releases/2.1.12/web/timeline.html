@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1120">
+  <meta name="chrono-build" content="c13e5b7a211c">
+  <meta property="og:title" content="Разлом · Хроногамбит">
+  <meta property="og:description" content="Найди мат в другой ветке времени. Сможешь решить с первой попытки?">
+  <meta property="og:image" content="https://chrono-gambit-play.mirroredhamster5.chatgpt.site/rift-trials-art.webp">
+  <title>Разлом · Хроногамбит</title>
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/c13e5b7a211c/style.css">
+  <link rel="stylesheet" href="/assets/c13e5b7a211c/timeline.css">
+  <script defer src="/boot.js"></script>
+  <script defer id="chrono-client" src="/assets/c13e5b7a211c/timeline.js" data-scene="/assets/c13e5b7a211c/time-scene.js"></script>
+</head>
+<body class="time-page">
+  <header class="time-header">
+    <a class="brand" href="/" aria-label="Хроногамбит, выбор режима"><img src="/icon-192.png" width="45" height="45" alt=""><span><strong>Хроногамбит</strong><small>Разлом</small></span></a>
+    <nav aria-label="Приложение"><a class="text-button" href="/">Все режимы</a></nav>
+  </header>
+  <div class="client-status" id="client-status" hidden><span role="status"></span><button class="outline" type="button">Обновить игру</button></div>
+  <section class="panel startup" id="startup" aria-label="Загрузка игры">
+    <p id="startup-message" role="status">Загружаем шахматы с ветками времени…</p>
+    <div id="startup-help" hidden><a class="outline" id="startup-retry" href="/timeline?fresh=1">Обновить игру</a></div>
+  </section>
+  <main>
+  <section class="rift-lobby" id="rift-lobby" aria-labelledby="rift-title" hidden>
+    <header class="rift-hero">
+      <div class="rift-hero-copy">
+        <h1 id="rift-title" tabindex="-1">Разлом</h1>
+        <p>Вернись к прошлому ходу. Перепиши партию. Или оживи ветку, которую соперник уже отбросил.</p>
+        <div class="time-actions">
+          <a class="rift-primary" href="#rift-online" id="rift-online-shortcut">Играть с другом</a>
+          <button class="outline" id="rift-lesson-start" type="button">Урок: первый прыжок</button>
+          <a class="outline" href="?demo=3d" id="rift-3d-demo">Урок в 3D</a>
+        </div>
+        <p class="player-count" data-player-count hidden>Сейчас в сети <strong>—</strong></p>
+      </div>
+    </header>
+    <p class="rift-message" id="rift-lobby-status" role="status"></p>
+    <div class="rift-entrances">
+      <section class="time-panel rift-entrance" id="rift-online">
+        <h2>Онлайн с другом</h2>
+        <p class="rift-room-rule"><span id="rift-selected-rule"></span> <a href="#rift-rules">Сменить правила</a></p>
+        <div class="time-actions">
+          <button class="rift-primary" id="rift-create" type="button">Создать комнату</button>
+          <button class="outline" id="rift-resume" type="button" hidden>Вернуться в комнату</button>
+        </div>
+        <form class="time-actions" id="rift-join">
+          <label for="rift-code">Код или ссылка</label>
+          <input class="rift-code" id="rift-code" type="text" maxlength="240" spellcheck="false" autocomplete="off" aria-describedby="rift-lobby-status" required>
+          <button class="outline" id="rift-join-button" type="submit">Войти</button>
+        </form>
+        <a class="text-button" id="rift-open-app" hidden>Открыть в приложении</a>
+      </section>
+      <section class="time-panel rift-entrance rift-training">
+        <h2>Тренировка</h2>
+        <p class="rift-room-rule"><span id="rift-practice-rule"></span> <a href="#rift-rules">Сменить правила</a></p>
+        <div class="time-actions">
+          <button class="rift-primary" id="rift-practice-resume" type="button" hidden>Продолжить партию</button>
+          <button class="outline" data-rift-practice="bot" type="button">С ботом</button>
+          <button class="outline" data-rift-practice="local" type="button">На одном экране</button>
+        </div>
+      </section>
+    </div>
+    <fieldset class="rift-rules" id="rift-rules">
+      <legend>Правила новой партии</legend>
+      <div id="rift-variants"></div>
+      <p class="rift-rule-detail" id="rift-rule-detail"></p>
+    </fieldset>
+    <section class="time-panel rift-trial-lobby" aria-labelledby="rift-trial-lobby-title">
+      <header>
+        <div><h2 id="rift-trial-lobby-title">Испытание дня</h2><p id="rift-trial-today-copy"></p></div>
+        <p id="rift-trial-total"></p>
+        <a class="rift-primary" href="?trial=today" id="rift-trial-today">Решить задачу</a>
+      </header>
+      <details>
+        <summary>Архив за 7 дней</summary>
+        <div class="rift-trial-archive" id="rift-trial-archive"></div>
+      </details>
+      <details>
+        <summary>Оформление доски</summary>
+        <div class="rift-themes" id="rift-themes"></div>
+      </details>
+    </section>
+  </section>
+  <section class="time-game" id="time-game" data-phone-view="board" aria-labelledby="time-mode-name" hidden>
+    <header class="time-title">
+      <div>
+        <h1 id="time-mode-name" tabindex="-1">Разлом</h1>
+        <p id="time-match-type" class="time-match-type"></p>
+      </div>
+      <div class="time-actions time-settings">
+        <button class="outline" id="time-new" type="button">Новая партия</button>
+        <details class="action-menu" id="rift-options">
+          <summary class="outline">Меню</summary>
+          <div class="action-menu-items">
+            <button class="outline" id="rift-sound" type="button" aria-pressed="true" hidden>Звук вкл.</button>
+            <button class="outline" id="rift-audio-button" type="button" aria-expanded="false" aria-controls="rift-audio">Микшер</button>
+            <button class="outline" id="time-export" type="button">Скачать карту партии</button>
+          </div>
+        </details>
+        <button class="outline" id="rift-lobby-back" type="button">К выбору</button>
+      </div>
+    </header>
+    <section class="time-panel rift-audio" id="rift-audio" aria-labelledby="rift-audio-title" hidden>
+      <h2 id="rift-audio-title">Настройки звука</h2>
+    </section>
+    <section class="rift-session time-panel" id="rift-session" aria-label="Онлайн-комната" hidden>
+      <div>
+        <strong id="rift-room-label"></strong>
+        <p id="rift-round"></p>
+      </div>
+      <div class="time-actions">
+        <button class="outline" id="rift-copy" type="button">Скопировать ссылку</button>
+        <button class="outline" id="rift-share-room" type="button" hidden>Поделиться приглашением</button>
+        <button class="outline" id="rift-resign" type="button" hidden>Сдаться</button>
+        <button class="rift-primary" id="rift-rematch" type="button" hidden>Реванш</button>
+      </div>
+      <input id="rift-link" aria-label="Ссылка на комнату" type="text" readonly hidden>
+      <p class="rift-message" id="rift-room-status" role="status"></p>
+    </section>
+    <section class="rift-trial time-panel" id="rift-trial" aria-labelledby="rift-trial-title" hidden>
+      <div>
+        <strong id="rift-trial-title"></strong>
+        <p id="rift-trial-goal"></p>
+        <p id="rift-trial-feedback" role="status"></p>
+      </div>
+      <div class="time-actions">
+        <button class="outline" id="rift-trial-hint" type="button">Подсказка</button>
+        <button class="outline" id="rift-trial-review" type="button" hidden>Разобрать развилку</button>
+        <button class="outline" id="rift-trial-share" type="button">Вызвать друга</button>
+        <button class="rift-primary" id="rift-trial-next" type="button" hidden>Ещё задача</button>
+      </div>
+      <p class="rift-message" id="rift-trial-share-status" role="status"></p>
+      <textarea id="rift-trial-share-fallback" rows="3" readonly aria-label="Текст приглашения" hidden></textarea>
+    </section>
+    <section class="rift-lesson time-panel" id="rift-lesson" aria-label="Первый прыжок" hidden>
+      <div>
+        <strong id="rift-lesson-title"></strong>
+        <p id="rift-lesson-step" role="status"></p>
+      </div>
+      <button class="rift-primary" id="rift-lesson-finish" type="button" hidden>Сыграть с ботом</button>
+    </section>
+    <div class="time-phone-views" id="time-phone-views" role="group" aria-label="Экран партии">
+      <button id="time-phone-board" type="button" aria-controls="time-play" aria-pressed="true">Доска</button>
+      <button id="time-phone-map" type="button" aria-controls="time-controls" aria-pressed="false">Таймлайны <span id="time-branch-count"></span></button>
+    </div>
+    <section class="time-play" id="time-play" aria-label="Доска">
+      <div class="time-board-head time-panel" id="time-board-head">
+        <div class="time-position">
+          <span id="time-view-label" class="time-view-label">Текущая партия</span>
+          <p id="time-coordinate"></p>
+          <p class="time-route" id="time-route" hidden></p>
+          <p class="time-status" id="time-status" role="status"></p>
+        </div>
+        <div class="time-actions time-view-options" role="group" aria-label="Вид доски">
+          <button class="outline time-dimension" id="time-dimension" type="button" aria-pressed="false" aria-describedby="time-scene-status">3D-вид</button>
+          <button class="outline time-camera" id="time-camera" type="button" aria-pressed="false">Вид сверху</button>
+        </div>
+        <div class="time-actions time-branch-actions" id="time-branch-actions" hidden>
+          <button class="outline" id="time-quick-jump" type="button" hidden>Прыжок назад</button>
+          <button class="outline" id="time-quick-revive" type="button" hidden>Оживить ветку</button>
+          <button class="outline" id="time-return" type="button" aria-keyshortcuts="Escape" title="Esc" hidden>К текущей партии</button>
+          <details id="time-jump-picker" hidden>
+            <summary>Другие прыжки</summary>
+            <div id="time-jump-options" class="time-actions"></div>
+          </details>
+        </div>
+        <div class="time-actions time-charge-line">
+          <span>Заряды</span><div id="time-charges" class="time-charges" aria-label="Заряды прыжка"></div>
+        </div>
+        <p id="time-position-hint" class="time-position-hint" hidden></p>
+        <p id="time-echo-hint" class="time-echo-hint" hidden></p>
+      </div>
+      <section class="game-result" id="time-result" aria-labelledby="time-result-title" hidden>
+        <div><h2 id="time-result-title"></h2><p id="time-result-detail"></p><p id="time-result-last" hidden></p></div>
+        <div class="game-result-actions">
+          <button class="outline" id="time-result-review" type="button">Сравнить ветки</button>
+          <button class="outline" id="time-result-replay" type="button">К началу</button>
+        </div>
+      </section>
+      <div class="rift-trial-targets time-actions" id="rift-trial-targets" aria-label="Доступные позиции для прыжка" hidden></div>
+      <p class="time-scene-status" id="time-scene-status" role="status" hidden></p>
+      <div class="time-stage" id="time-stage">
+        <div class="board-frame" id="time-frame">
+          <div class="board-surface">
+            <div class="board" id="time-board" role="group" aria-label="Шахматная доска"></div>
+            <div class="board-motion" id="time-motion" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="time-scene" id="time-scene" hidden>
+          <div class="time-scene-viewport" id="time-scene-viewport"></div>
+          <div class="time-scene-positions" id="time-scene-positions" role="group" aria-label="Другие позиции" hidden></div>
+        </div>
+      </div>
+      <section id="time-duel-compare" class="time-panel duel-compare" aria-label="Сравнение веток" hidden>
+        <div class="duel-positions" id="time-duel-positions"></div><p id="league-threats"></p>
+        <p id="time-duel-status" role="status"></p>
+        <div class="time-actions" id="time-duel-confirmation" hidden>
+          <button type="button" class="rift-primary" id="time-duel-confirm" aria-describedby="time-duel-status">Подтвердить прыжок</button>
+          <button type="button" class="outline" id="time-duel-cancel">Отмена</button>
+        </div>
+        <div class="time-actions" id="time-duel-review-actions" hidden>
+          <button type="button" class="outline" id="time-duel-older">Прежняя ветка</button>
+          <button type="button" class="outline" id="time-duel-newer">Новая ветка</button>
+          <button type="button" class="rift-primary" id="league-copy" hidden>Попробовать свой ход</button>
+          <button type="button" class="outline" id="time-duel-share">Ссылка на развилку</button>
+          <button type="button" class="outline" id="time-duel-challenge">Бросить вызов</button>
+          <button type="button" class="outline" id="time-duel-clip">Клип WebM</button>
+          <input type="text" id="time-duel-link" aria-label="Ссылка на повтор развилки" readonly hidden>
+          <p id="time-duel-share-status" role="status"></p>
+        </div>
+      </section>
+      <div class="time-board-footer">
+        <p class="time-swipe-hint" id="time-swipe-hint" hidden>Смахни по доске, чтобы пролистать ходы.</p>
+        <div class="time-actions" id="time-view-controls" role="group" aria-label="Просмотр ходов">
+          <button class="outline" id="time-prev" type="button" aria-keyshortcuts="ArrowLeft" title="Стрелка влево">Назад</button>
+          <button class="outline" id="time-next" type="button" aria-keyshortcuts="ArrowRight" title="Стрелка вправо">Вперёд</button>
+          <details class="time-replay-tools">
+            <summary>Автоповтор</summary>
+            <div class="time-actions">
+              <label for="time-speed">Скорость</label>
+              <select id="time-speed"><option value="800">Обычная</option><option value="400">Быстрая</option></select>
+              <button class="outline" id="time-replay" type="button" aria-pressed="false">Запустить</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <section class="time-promotion panel" id="time-promotion" aria-label="Превращение пешки" hidden>
+        <h2>Превращение пешки</h2>
+        <div id="time-promotion-options" class="time-actions"></div>
+      </section>
+    </section>
+    <aside class="time-controls" id="time-controls" aria-label="Партия и ветки">
+      <section class="time-panel time-map-panel" aria-labelledby="time-branches-title">
+        <header class="time-panel-head">
+          <h2 id="time-branches-title">Карта времени</h2>
+          <span class="time-axis"><span></span> Ходы</span>
+          <button class="outline" id="time-live" type="button">К активной ветке</button>
+        </header>
+        <div class="time-map-toolbar">
+          <div class="time-map-legend" aria-label="Условные обозначения">
+            <span>Сейчас</span><span>Прыжок / оживление</span><span>Архив</span>
+          </div>
+          <div class="time-actions" id="time-map-pan" hidden>
+            <button type="button" class="outline" id="time-map-left" aria-label="Прокрутить карту к ранним ходам">←</button>
+            <button type="button" class="outline" id="time-map-right" aria-label="Прокрутить карту к поздним ходам">→</button>
+          </div>
+        </div>
+        <div class="time-map" id="time-map" role="region" aria-label="Снимки доски по ходам" tabindex="0">
+          <div id="time-branches"></div>
+        </div>
+        <p id="time-map-hint" class="time-map-hint"></p>
+        <details class="time-map-tools">
+          <summary>Инструменты карты</summary>
+          <div class="time-actions">
+          <button class="outline" id="time-fork" type="button">К развилке</button>
+          <div class="time-actions" id="time-note-tools">
+            <label for="time-note">Заметка к снимку</label>
+            <input id="time-note" maxlength="120" type="text">
+          </div>
+          <div class="time-actions" id="time-import-tools">
+            <label for="time-import">Открыть файл партии</label>
+            <input id="time-import" type="file" accept=".json,application/json">
+          </div>
+          <button class="outline" id="time-zoom" type="button" aria-pressed="false">Компактная карта</button>
+          <button class="outline" id="time-compare" type="button" aria-pressed="false">Сравнить с текущей</button>
+          <p id="time-file-status" role="status"></p>
+          </div>
+        </details>
+      </section>
+      <section class="time-panel time-charge-panel" aria-labelledby="time-jumps-title">
+        <h2 id="time-jumps-title">Как прыгать</h2>
+        <p id="time-jump-hint" class="time-map-hint"></p>
+      </section>
+    </aside>
+  </section>
+  </main>
+  <noscript><p class="no-script">Для игры включи JavaScript в браузере.</p></noscript>
+</body>
+</html>

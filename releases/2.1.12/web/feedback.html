@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a20">
+  <title>Предложить обновление · Хроногамбит</title>
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="stylesheet" href="/assets/c13e5b7a211c/style.css">
+  <script defer src="/assets/c13e5b7a211c/feedback.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Хроногамбит, главная"><img src="/icon-192.png" width="45" height="45" alt=""><strong>Хроногамбит</strong></a>
+    <a class="text-button" href="/play">В игру</a>
+  </header>
+  <main class="panel feedback-page" aria-labelledby="feedback-title">
+    <h1 id="feedback-title">Предложить обновление</h1>
+    <p>Что добавить или поменять в Хроногамбите? Предложение увидит владелец игры.</p>
+    <form class="setup-form" id="feedback-form">
+      <fieldset id="feedback-fields" disabled>
+        <div>
+          <label for="feedback-topic">Тема</label>
+          <select id="feedback-topic" required></select>
+        </div>
+        <div>
+          <label for="feedback-message">Твоя идея</label>
+          <textarea id="feedback-message" rows="6" placeholder="Например, сделать блиц для команд…" aria-describedby="feedback-length" required></textarea>
+          <p id="feedback-length" class="feedback-length"></p>
+        </div>
+        <button class="primary" type="submit">Отправить</button>
+      </fieldset>
+      <p class="message" id="feedback-status" role="status" hidden></p>
+    </form>
+    <noscript><p>Чтобы отправить предложение, включи JavaScript.</p></noscript>
+  </main>
+</body>
+</html>
